@@ -27,7 +27,7 @@ export class ProducersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Retrieve the top 2 producers with the smallest and largest consecutive award intervals',
+      'Retrieve the top 1 producer with the smallest and largest consecutive award intervals',
   })
   @ApiOkResponse({ type: AwardIntervalsResponseDto })
   async getDefaultTopAwardIntervals(): Promise<AwardIntervalsResponseDto> {

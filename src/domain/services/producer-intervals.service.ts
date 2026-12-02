@@ -17,7 +17,7 @@ export class ProducerIntervalsService {
     private readonly movieRepository: MovieRepositoryPort,
   ) {}
   
-  private DEFAULT_TOP_LIMIT = 2;
+  private DEFAULT_TOP_LIMIT = 1;
 
   async getTopAwardIntervals(
     limit: number = this.DEFAULT_TOP_LIMIT,
@@ -27,7 +27,6 @@ export class ProducerIntervalsService {
     }
 
     const winningMovies = await this.movieRepository.findWinningMovies();
-    console.log("Movies: ", winningMovies.length);
     const intervals = this.calculateConsecutiveIntervals(winningMovies);
 
     const min = [...intervals]

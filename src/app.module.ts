@@ -11,7 +11,7 @@ import { PresentationModule } from './presentation/presentation.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      //validate: validateEnvironment
+      validate: validateEnvironment
     }),
     TypeOrmModule.forRootAsync({
       useFactory: () => buildTypeOrmOptions(),

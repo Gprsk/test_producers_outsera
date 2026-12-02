@@ -47,9 +47,7 @@ export class MovieCsvLoaderService
     const configuredPath = this.configService.get('CSV_FILE_PATH', {
       infer: true,
     });
-    console.log("CSV Path", configuredPath);
     const resolvedPath = resolve(process.cwd(), configuredPath);
-    console.log("CSV Path Resolved", resolvedPath);
 
 
     let parsedRows: ParsedCsvMovieRow[];

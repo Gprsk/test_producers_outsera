@@ -52,17 +52,17 @@ describe('ProducerIntervalsService', () => {
     service = new ProducerIntervalsService(repositoryMock);
   });
 
-  it('returns top 2 smallest and largest intervals by default', async () => {
+  it('returns top 1 smallest and largest intervals by default', async () => {
     const result = await service.getTopAwardIntervals();
 
     expect(result.min).toEqual([
       { producer: 'Producer Fast', interval: 1, previousWin: 1980, followingWin: 1981 },
-      { producer: 'Producer Medium', interval: 3, previousWin: 1990, followingWin: 1993 },
+      //{ producer: 'Producer Medium', interval: 3, previousWin: 1990, followingWin: 1993 },
     ]);
 
     expect(result.max).toEqual([
       { producer: 'Producer Slow', interval: 20, previousWin: 1980, followingWin: 2000 },
-      { producer: 'Producer Medium', interval: 3, previousWin: 1990, followingWin: 1993 },
+      //{ producer: 'Producer Medium', interval: 3, previousWin: 1990, followingWin: 1993 },
     ]);
   });
 

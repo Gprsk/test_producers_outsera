@@ -11,6 +11,7 @@ import { AppModule } from './app.module';
 import { EnvironmentVariables } from './infrastructure/config/env.validation';
 import { AllExceptionsFilter } from './presentation/http/filters/all-exceptions.filter';
 import { LoggingInterceptor } from './presentation/http/interceptors/logging.interceptor';
+import { MethodNotAllowedFilter } from './presentation/http/filters/method-not-allowed.filter';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -30,8 +31,9 @@ async function bootstrap(): Promise<void> {
       transform: true,
     }),
   );
-  app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalFilters(new AllExceptionsFilter(), new MethodNotAllowedFilter(app));
   app.useGlobalInterceptors(new LoggingInterceptor());
+
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Worst Movie Awards API')

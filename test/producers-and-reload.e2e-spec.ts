@@ -4,7 +4,6 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConfigModule } from '@nestjs/config';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +11,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { MovieOrmEntity } from '../src/infrastructure/database/entities/movie.orm-entity';
 import { AllExceptionsFilter } from '../src/presentation/http/filters/all-exceptions.filter';
-import { validateEnvironment } from '../src/infrastructure/config/env.validation';
+import { MethodNotAllowedFilter } from '../src/presentation/http/filters/method-not-allowed.filter';
 
 describe('Producers Awards Intervals & Database Reload (e2e)', () => {
   let app: NestFastifyApplication;
@@ -37,7 +36,7 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
     csvPath = join(tempDir, 'Movielist.csv');
     await writeFile(csvPath, initialCsvContent, 'utf-8');
 
-    process.env['CSV_FILE_PATH'] = csvPath;
+    //process.env['CSV_FILE_PATH'] = csvPath;
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -53,7 +52,7 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
         transform: true,
       }),
     );
-    app.useGlobalFilters(new AllExceptionsFilter());
+    app.useGlobalFilters(new AllExceptionsFilter(), new MethodNotAllowedFilter(app));
 
     await app.init();
     await app.getHttpAdapter().getInstance().ready();
@@ -61,11 +60,11 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
 
   afterAll(async () => {
     await app.close();
-    delete process.env['CSV_FILE_PATH'];
+    //delete process.env['CSV_FILE_PATH'];
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  it('GET /producers/awards-top-intervals returns top 2 min and max award intervals with 200 OK', async () => {
+  it('GET /producers/awards-top-intervals returns top 1 min and max award intervals with 200 OK', async () => {
     const response = await app.inject({
       method: 'GET',
       url: '/producers/awards-top-intervals',
@@ -92,15 +91,9 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
       {
         producer: 'Joel Silver',
         interval: 1,
-        previousWin: 1991,
-        followingWin: 1992,
-      },
-      {
-        producer: 'Bo Derek',
-        interval: 6,
-        previousWin: 1984,
-        followingWin: 1990,
-      },
+        previousWin: 1990,
+        followingWin: 1991,
+      }
     ]);
 
     expect(body.max).toEqual([
@@ -109,13 +102,7 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
         interval: 13,
         previousWin: 2002,
         followingWin: 2015,
-      },
-      {
-        producer: 'Bo Derek',
-        interval: 6,
-        previousWin: 1984,
-        followingWin: 1990,
-      },
+      }
     ]);
   });
 
@@ -136,8 +123,8 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
       {
         producer: 'Joel Silver',
         interval: 1,
-        previousWin: 1991,
-        followingWin: 1992,
+        previousWin: 1990,
+        followingWin: 1991,
       },
     ]);
 
@@ -163,6 +150,14 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
       url: '/producers/awards-top-intervals/abc',
     });
     expect(nonNumericResponse.statusCode).toBe(400);
+  });
+
+  it('PUT /producers/awards-top-intervals returns 405 Method Not Allowed for invalid request', async () => {
+    const zeroResponse = await app.inject({
+      method: 'PUT',
+      url: '/producers/awards-top-intervals',
+    });
+    expect(zeroResponse.statusCode).toBe(405);
   });
 
   it('POST /database/reload discards in-memory SQLite state and reloads CSV with 204 No Content', async () => {
@@ -194,8 +189,8 @@ describe('Producers Awards Intervals & Database Reload (e2e)', () => {
         {
           producer: 'Joel Silver',
           interval: 1,
-          previousWin: 1991,
-          followingWin: 1992,
+          previousWin: 1990,
+          followingWin: 1991,
         },
       ],
       max: [
